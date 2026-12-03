@@ -72,12 +72,41 @@ export default function BookingCard({
     startTransition(async () => {
       try {
         const returnUrl = `${window.location.origin}/payment/callback`;
+        const websiteUrl = window.location.origin;
+        const purchaseOrderId = booking._id;
+        const purchaseOrderName = booking.property?.title || "Property Booking";
         const result = await handleInitiatePayment({ 
           bookingId: booking._id,
           returnUrl,
+          amount: booking.totalPrice,
+          websiteUrl,
+          purchaseOrderId,
+          purchaseOrderName,
         });
-        if (result.success && result.paymentUrl) {
-          window.location.href = result.paymentUrl;
+        if (result.success && result.formData && result.formAction) {
+          // eSewa ePay v2 requires a POST form submission — not a GET redirect.
+          const form = document.createElement("form");
+          form.method = "POST";
+          form.action = result.formAction;
+
+          const fields = result.formData as Record<string, string>;
+          Object.entries(fields).forEach(([key, value]) => {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = key;
+            input.value = value;
+            form.appendChild(input);
+          });
+
+          document.body.appendChild(form);
+          form.submit();
+        } else if (result.success) {
+          // Fallback if formData/formAction are missing (e.g. mock mode)
+          toast.success(result.message || "Payment initiated successfully", {
+            position: "top-center",
+            transition: Slide,
+          });
+          router.refresh();
         } else {
           toast.error(result.message || "Failed to initiate payment", {
             position: "top-center",
@@ -118,7 +147,7 @@ export default function BookingCard({
               </p>
             </div>
             <BookingStatusBadge status={booking.status} />
-          </div>
+          </div> 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
             <div>
               <p className="text-muted">Check-in</p>

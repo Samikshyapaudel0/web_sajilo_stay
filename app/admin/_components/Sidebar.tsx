@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 const NAV = [
   { href: "/admin", label: "Overview", exact: true },
   { href: "/admin/users", label: "Users" },
-  { href: "/admin/blogs", label: "Blogs" },
+  { href: "/admin/properties", label: "Properties" },
+  { href: "/admin/bookings", label: "Bookings" },
 ];
 
 export default function Sidebar() {

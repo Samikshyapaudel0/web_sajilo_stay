@@ -37,6 +37,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Bounce, ToastContainer } from "react-toastify";
 import { AuthProvider } from "@/lib/contexts/AuthContext";
+import ChatWindow from "./_components/ChatWindow";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -66,6 +67,7 @@ export default function RootLayout({
       <AuthProvider>
         <body className="min-h-full flex flex-col bg-canvas text-body">
           {children}
+          <ChatWindow />
           <ToastContainer
             position="top-right"
             autoClose={3000}

@@ -1,10 +1,18 @@
 import { handleGetAllUsers } from "@/lib/actions/admin/user-action";
+import { getTokenCookie } from "@/lib/cookies";
+import { redirect } from "next/navigation";
 import UserTable from "./_components/UserTable";
 export default async function Page({
   searchParams,
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  // Check if user is authenticated
+  const token = await getTokenCookie();
+  if (!token) {
+    redirect("/login");
+  }
+
   // get the search params
   const query = await searchParams;
   const page = query.page ? parseInt(query.page as string, 10) : 1;
@@ -14,7 +22,7 @@ export default async function Page({
   const result = await handleGetAllUsers({ page, limit, search });
 
   if (!result.success) {
-    throw new Error("Failed to load users");
+    throw new Error(result.message || "Failed to load users");
   }
 
   return (

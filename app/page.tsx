@@ -36,7 +36,7 @@ export default function Home() {
       location: "Pokhara, Nepal",
       rating: 4.9,
       reviews: 128,
-      price: 120,
+      price: 1200,
     },
     {
       id: 2,
@@ -46,7 +46,7 @@ export default function Home() {
       location: "Pokhara, Nepal",
       rating: 4.8,
       reviews: 95,
-      price: 85,
+      price: 1650,
     },
     {
       id: 3,
@@ -56,7 +56,7 @@ export default function Home() {
       location: "Kathmandu, Nepal",
       rating: 4.7,
       reviews: 203,
-      price: 150,
+      price: 1500,
     },
     {
       id: 4,
@@ -66,7 +66,7 @@ export default function Home() {
       location: "Chitwan, Nepal",
       rating: 4.6,
       reviews: 87,
-      price: 95,
+      price: 1950,
     },
   ];
 
@@ -79,7 +79,7 @@ export default function Home() {
       location: "Nagarkot, Nepal",
       rating: 4.9,
       reviews: 156,
-      price: 110,
+      price: 1810,
     },
     {
       id: 6,
@@ -89,7 +89,7 @@ export default function Home() {
       location: "Lalitpur, Nepal",
       rating: 4.5,
       reviews: 72,
-      price: 65,
+      price: 2655,
     },
     {
       id: 7,
@@ -99,7 +99,7 @@ export default function Home() {
       location: "Bhaktapur, Nepal",
       rating: 4.8,
       reviews: 189,
-      price: 200,
+      price: 2000,
     },
     {
       id: 8,
@@ -109,7 +109,7 @@ export default function Home() {
       location: "Trishuli, Nepal",
       rating: 4.7,
       reviews: 64,
-      price: 45,
+      price: 1450,
     },
   ];
 

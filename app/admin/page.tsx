@@ -1,4 +1,9 @@
 import Link from "next/link";
+import { getAllUsers } from "@/lib/api/admin/user";
+import { getAllProperties } from "@/lib/api/admin/property";
+import { getAllBookings } from "@/lib/api/admin/booking";
+import { getTokenCookie } from "@/lib/cookies";
+import { redirect } from "next/navigation";
 
 const CARDS = [
   {
@@ -6,18 +11,60 @@ const CARDS = [
     label: "Users",
     desc: "Manage accounts, roles and access.",
     icon: "👥",
-    count: "2,350",
   },
   {
-    href: "/admin/blogs",
-    label: "Blogs",
-    desc: "Create, edit and publish posts.",
-    icon: "📝",
-    count: "156",
+    href: "/admin/properties",
+    label: "Properties",
+    desc: "Manage property listings and approvals.",
+    icon: "🏠",
+  },
+  {
+    href: "/admin/bookings",
+    label: "Bookings",
+    desc: "View and manage booking requests.",
+    icon: "📅",
   },
 ];
 
-export default function Page() {
+export default async function Page() {
+  // Check if user is authenticated
+  const token = await getTokenCookie();
+  if (!token) {
+    redirect("/login");
+  }
+
+  // Fetch real data
+  let totalUsers = 0;
+  let totalProperties = 0;
+  let totalBookings = 0;
+
+  try {
+    const usersResult = await getAllUsers({ page: 1, limit: 1 });
+    if (usersResult.success && usersResult.meta?.total) {
+      totalUsers = usersResult.meta.total;
+    }
+  } catch (error) {
+    console.error("Failed to fetch users count:", error);
+  }
+
+  try {
+    const propertiesResult = await getAllProperties({ page: 1, limit: 1 });
+    if (propertiesResult.success && propertiesResult.meta?.total) {
+      totalProperties = propertiesResult.meta.total;
+    }
+  } catch (error) {
+    console.error("Failed to fetch properties count:", error);
+  }
+
+  try {
+    const bookingsResult = await getAllBookings({ page: 1, limit: 1 });
+    if (bookingsResult.success && bookingsResult.meta?.total) {
+      totalBookings = bookingsResult.meta.total;
+    }
+  } catch (error) {
+    console.error("Failed to fetch bookings count:", error);
+  }
+
   return (
     <section className="mx-auto w-full max-w-[1100px]">
       <p className="mb-2 text-xs font-bold uppercase tracking-[1.5px] text-muted">
@@ -32,46 +79,43 @@ export default function Page() {
             <h3 className="text-sm font-medium text-gray-600">Total Users</h3>
             <span className="text-2xl">👥</span>
           </div>
-          <p className="text-3xl font-bold text-gray-900">2,350</p>
-          <p className="text-sm text-green-600 mt-2">+15.3% from last month</p>
+          <p className="text-3xl font-bold text-gray-900">{totalUsers.toLocaleString()}</p>
+          <p className="text-sm text-green-600 mt-2">Registered users</p>
         </div>
 
         <div className="bg-white rounded-lg shadow p-6 border-l-4 border-blue-500">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-medium text-gray-600">Total Blogs</h3>
-            <span className="text-2xl">📝</span>
+            <h3 className="text-sm font-medium text-gray-600">Total Properties</h3>
+            <span className="text-2xl">🏠</span>
           </div>
-          <p className="text-3xl font-bold text-gray-900">156</p>
-          <p className="text-sm text-green-600 mt-2">+12.5% from last month</p>
+          <p className="text-3xl font-bold text-gray-900">{totalProperties.toLocaleString()}</p>
+          <p className="text-sm text-green-600 mt-2">Property listings</p>
         </div>
 
         <div className="bg-white rounded-lg shadow p-6 border-l-4 border-purple-500">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-medium text-gray-600">Active Sessions</h3>
-            <span className="text-2xl">🔥</span>
+            <h3 className="text-sm font-medium text-gray-600">Total Bookings</h3>
+            <span className="text-2xl">📅</span>
           </div>
-          <p className="text-3xl font-bold text-gray-900">892</p>
-          <p className="text-sm text-green-600 mt-2">+18.2% from last month</p>
+          <p className="text-3xl font-bold text-gray-900">{totalBookings.toLocaleString()}</p>
+          <p className="text-sm text-green-600 mt-2">Booking requests</p>
         </div>
       </div>
 
       {/* Navigation Cards */}
       <div className="grid gap-4 sm:grid-cols-2">
-        {CARDS.map(({ href, label, desc, icon, count }) => (
+        {CARDS.map(({ href, label, desc, icon }) => (
           <Link
             key={href}
             href={href}
             className="group rounded-lg border border-hairline bg-surface-card p-6 transition-colors hover:border-[#C63A07] hover:shadow-md"
           >
-            <div className="flex items-start justify-between mb-3">
-              <div className="flex items-center gap-3">
-                <span className="text-3xl">{icon}</span>
-                <div>
-                  <h3 className="mb-1 text-lg font-bold text-on-dark">{label}</h3>
-                  <p className="text-sm text-muted">{desc}</p>
-                </div>
+            <div className="flex items-start gap-3 mb-3">
+              <span className="text-3xl">{icon}</span>
+              <div>
+                <h3 className="mb-1 text-lg font-bold text-on-dark">{label}</h3>
+                <p className="text-sm text-muted">{desc}</p>
               </div>
-              <span className="text-sm font-bold text-[#C63A07]">{count}</span>
             </div>
             <span className="mt-4 inline-block text-xs font-medium tracking-[0.5px] text-body-strong opacity-0 transition-opacity group-hover:opacity-100">
               Manage →

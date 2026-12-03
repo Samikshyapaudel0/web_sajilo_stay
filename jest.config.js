@@ -25,6 +25,7 @@ const customJestConfig = {
   coverageDirectory: 'coverage',
   coverageReporters: ['text', 'lcov', 'html'],
   testTimeout: 10000,
+  transform: {},
 };
 
 module.exports = createJestConfig(customJestConfig);

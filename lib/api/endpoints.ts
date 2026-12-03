@@ -19,6 +19,16 @@ export const API = {
       UPDATE_PASSWORD: (id: string) => `/api/v1/admin/users/${id}/password`,
       DELETE: (id: string) => `/api/v1/admin/users/${id}`,
     },
+    PROPERTIES: {
+      GET_ALL: "/api/v1/admin/properties",
+      GET_BY_ID: (id: string) => `/api/v1/admin/properties/${id}`,
+      UPDATE_STATUS: (id: string) => `/api/v1/admin/properties/${id}/status`,
+      DELETE: (id: string) => `/api/v1/admin/properties/${id}`,
+    },
+    BOOKINGS: {
+      GET_ALL: "/api/v1/admin/bookings",
+      UPDATE_STATUS: (id: string) => `/api/v1/admin/bookings/${id}/status`,
+    },
   },
   HOST: {
     PROPERTIES: {
@@ -53,6 +63,9 @@ export const API = {
     PAYMENTS: {
       INITIATE: "/api/v1/payments/initiate",
       VERIFY: "/api/v1/payments/verify",
+    },
+    CHAT: {
+      SEND: "/api/v1/chat/chat",
     },
   },
 };

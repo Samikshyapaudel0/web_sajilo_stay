@@ -6,17 +6,22 @@ import { revalidatePath } from "next/cache";
 export interface InitiatePaymentInput {
   bookingId: string;
   returnUrl: string;
+  amount: number;
+  websiteUrl: string;
+  purchaseOrderId: string;
+  purchaseOrderName: string;
 }
 
 export const handleInitiatePayment = async (data: InitiatePaymentInput) => {
   try {
     console.log("handleInitiatePayment called with data:", data);
-    const result = await initiatePayment(data.bookingId, data.returnUrl);
+    const result = await initiatePayment(data.bookingId, data.returnUrl, data.amount, data.websiteUrl, data.purchaseOrderId, data.purchaseOrderName);
     console.log("initiatePayment result:", result);
     if (result.success) {
       return {
         success: true,
-        paymentUrl: result.paymentUrl,
+        formData: result.data.formData,
+        formAction: result.data.formAction,
         message: result.message || "Payment initiated successfully",
       };
     } else {
@@ -38,7 +43,6 @@ export interface VerifyPaymentInput {
   pidx: string;
   transactionId: string;
   amount: number;
-  bookingId: string;
 }
 
 export const handleVerifyPayment = async (data: VerifyPaymentInput) => {

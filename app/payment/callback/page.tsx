@@ -13,11 +13,9 @@ export default function PaymentCallbackPage() {
   useEffect(() => {
     const verifyPayment = async () => {
       try {
-        const oid = searchParams.get("oid");
-        const refId = searchParams.get("refId");
-        const amt = searchParams.get("amt");
-
-        if (!oid || !refId || !amt) {
+        const data = searchParams.get("data");
+        
+        if (!data) {
           toast.error("Missing payment parameters", {
             position: "top-center",
             transition: Slide,
@@ -26,11 +24,25 @@ export default function PaymentCallbackPage() {
           return;
         }
 
+        // Decode base64 data from eSewa
+        const decodedData = JSON.parse(atob(decodeURIComponent(data)));
+        
+        const transactionUuid = decodedData.transaction_uuid;
+        const totalAmount = parseFloat(decodedData.total_amount);
+
+        if (!transactionUuid || !totalAmount) {
+          toast.error("Invalid payment data", {
+            position: "top-center",
+            transition: Slide,
+          });
+          router.push("/dashboard/bookings");
+          return;
+        }
+
         const result = await handleVerifyPayment({
-          pidx: refId,
-          transactionId: refId,
-          amount: parseFloat(amt),
-          bookingId: oid,
+          pidx: transactionUuid,
+          transactionId: transactionUuid,
+          amount: totalAmount,
         });
 
         if (result.success) {
@@ -45,6 +57,7 @@ export default function PaymentCallbackPage() {
           });
         }
       } catch (error: any) {
+        console.error("Payment verification error:", error);
         toast.error(error?.message || "Payment verification failed", {
           position: "top-center",
           transition: Slide,
